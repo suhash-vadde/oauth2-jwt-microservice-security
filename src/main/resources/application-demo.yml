@@ -1,0 +1,13 @@
+# Demo profile: ephemeral in-memory signing keys + POST /demo/token.
+# LOCAL EVALUATION ONLY — anyone can mint an admin token in this mode.
+# Never activate this profile in a deployed environment.
+spring:
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ""   # demo decoder replaces IdP discovery
+
+logging:
+  level:
+    com.suhash.security: INFO

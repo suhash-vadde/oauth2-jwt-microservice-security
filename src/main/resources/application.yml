@@ -1,0 +1,47 @@
+spring:
+  application:
+    name: oauth2-jwt-microservice-security
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          # Real IdP mode: set SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI
+          # e.g. http://localhost:8081/realms/demo   (Keycloak, see docker-compose)
+          #      https://your-tenant.auth0.com/       (Auth0)
+          #      https://login.microsoftonline.com/<tenant>/v2.0  (Entra ID)
+          # Left unset on purpose: with no issuer and no `demo` profile the
+          # app refuses to start (fail-closed) instead of running unsecured.
+          issuer-uri: ${JWT_ISSUER_URI:}
+
+server:
+  port: 8080
+  error:
+    include-message: never
+    include-stacktrace: never
+
+app:
+  security:
+    # Keycloak client whose resource_access.<client-id>.roles are honoured.
+    client-id: ${JWT_CLIENT_ID:orders-api}
+    # Expected `aud` claim. Set JWT_AUDIENCE= (empty) only if your IdP does
+    # not emit an audience claim.
+    audience: ${JWT_AUDIENCE:orders-api}
+    rate-limit:
+      capacity: 60        # burst size, per subject (per IP when anonymous)
+      refill-tokens: 60   # tokens added per refill period
+      refill-period: 60s
+
+management:
+  endpoints:
+    web:
+      exposure:
+        # Deliberately minimal: health + info only. Never expose env/beans
+        # on a service that handles credentials-adjacent traffic.
+        include: health,info
+  endpoint:
+    health:
+      show-details: never
+
+logging:
+  pattern:
+    console: "%d{HH:mm:ss.SSS} %-5level [%X{requestId:-}] %logger{36} - %msg%n"

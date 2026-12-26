@@ -1,0 +1,10 @@
+# Keycloak profile: validates tokens from the realm imported by
+# `docker compose --profile keycloak up keycloak` (see keycloak/realm-demo.json).
+# Run the app on the host so the issuer URL matches the `iss` claim Keycloak
+# mints:  mvn spring-boot:run -Dspring-boot.run.profiles=keycloak
+spring:
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${JWT_ISSUER_URI:http://localhost:8081/realms/demo}
