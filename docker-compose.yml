@@ -1,0 +1,30 @@
+# Default: app alone in the DEMO profile (ephemeral keys, POST /demo/token).
+#   docker compose up --build
+#
+# Optional real IdP: Keycloak with a pre-imported `demo` realm.
+#   docker compose --profile keycloak up keycloak      # http://localhost:8081
+#   mvn spring-boot:run -Dspring-boot.run.profiles=keycloak
+# The app runs on the host in Keycloak mode so the issuer URL
+# (http://localhost:8081/realms/demo) matches the `iss` claim Keycloak mints.
+# Keycloak admin console: admin / admin (local demo credentials only).
+services:
+  app:
+    build: .
+    ports:
+      - "8080:8080"
+    environment:
+      # DEMO ONLY. For a real deployment remove this and set JWT_ISSUER_URI
+      # to your IdP instead — the app refuses to start with neither.
+      SPRING_PROFILES_ACTIVE: demo
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.0
+    profiles: ["keycloak"]
+    command: start-dev --import-realm
+    ports:
+      - "8081:8080"
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+    volumes:
+      - ./keycloak/realm-demo.json:/opt/keycloak/data/import/realm-demo.json:ro
